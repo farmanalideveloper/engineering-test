@@ -17,6 +17,19 @@ Please submit your completed exercise(s) according to the instructions:
 - Include any supporting documentation that helps us understand your approach (e.g. assumptions, design decisions, trade-offs).
 - Share your repository link with us once you’ve completed the assessment.
 
+## Submission Artifacts
+
+If you are reviewing my submission, the key deliverables are:
+
+- Exercise 1 PR-style review: [`Exercise1_CodeReview.md`](Exercise1_CodeReview.md)
+- Exercise 2 notes/assumptions + AI usage: [`SUBMISSION_NOTES.md`](SUBMISSION_NOTES.md)
+- Exercise 2 tests: [`src/GildedRose.Tests/GildedRoseKataTests.cs`](src/GildedRose.Tests/GildedRoseKataTests.cs)
+
+## How To Run
+
+- Build + run the repository checks: `build.bat`
+- Run tests directly: `dotnet test`
+
 
 ## Overview
 

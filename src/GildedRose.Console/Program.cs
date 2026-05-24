@@ -34,80 +34,98 @@ public class Program
         System.Console.ReadKey();
     }
 
+    /// <summary>
+    /// Updates <see cref="Items"/> for a single day according to the Gilded Rose kata rules.
+    /// </summary>
+    /// <remarks>
+    /// Rules enforced here:
+    /// - Normal items: quality decreases by 1 per day; after sell-by, decreases by 2 per day.
+    /// - "Aged Brie": quality increases by 1 per day; after sell-by, increases by 2 per day.
+    /// - "Backstage passes": quality increases as the concert approaches; after the concert, quality becomes 0.
+    /// - "Sulfuras": never changes.
+    /// - "Conjured*": degrades twice as fast as normal items.
+    /// - Quality is clamped to [0, 50] for all non-legendary items.
+    /// </remarks>
     public void UpdateQuality()
     {
         for (var i = 0; i < Items.Count; i++)
         {
-            if (Items[i].Name != "Aged Brie" && Items[i].Name != "Backstage passes to a TAFKAL80ETC concert")
-            {
-                if (Items[i].Quality > 0)
-                {
-                    if (Items[i].Name != "Sulfuras, Hand of Ragnaros")
-                    {
-                        Items[i].Quality = Items[i].Quality - 1;
-                    }
-                }
-            }
-            else
-            {
-                if (Items[i].Quality < 50)
-                {
-                    Items[i].Quality = Items[i].Quality + 1;
-
-                    if (Items[i].Name == "Backstage passes to a TAFKAL80ETC concert")
-                    {
-                        if (Items[i].SellIn < 11)
-                        {
-                            if (Items[i].Quality < 50)
-                            {
-                                Items[i].Quality = Items[i].Quality + 1;
-                            }
-                        }
-
-                        if (Items[i].SellIn < 6)
-                        {
-                            if (Items[i].Quality < 50)
-                            {
-                                Items[i].Quality = Items[i].Quality + 1;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (Items[i].Name != "Sulfuras, Hand of Ragnaros")
-            {
-                Items[i].SellIn = Items[i].SellIn - 1;
-            }
-
-            if (Items[i].SellIn < 0)
-            {
-                if (Items[i].Name != "Aged Brie")
-                {
-                    if (Items[i].Name != "Backstage passes to a TAFKAL80ETC concert")
-                    {
-                        if (Items[i].Quality > 0)
-                        {
-                            if (Items[i].Name != "Sulfuras, Hand of Ragnaros")
-                            {
-                                Items[i].Quality = Items[i].Quality - 1;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        Items[i].Quality = Items[i].Quality - Items[i].Quality;
-                    }
-                }
-                else
-                {
-                    if (Items[i].Quality < 50)
-                    {
-                        Items[i].Quality = Items[i].Quality + 1;
-                    }
-                }
-            }
+            UpdateItem(Items[i]);
         }
+    }
+
+    /// <summary>
+    /// Applies the rules for a single item for one day.
+    /// </summary>
+    private static void UpdateItem(Item item)
+    {
+        if (IsSulfuras(item))
+        {
+            return;
+        }
+
+        if (IsAgedBrie(item))
+        {
+            IncreaseQuality(item, 1);
+            item.SellIn -= 1;
+            if (item.SellIn < 0)
+            {
+                IncreaseQuality(item, 1);
+            }
+
+            return;
+        }
+
+        if (IsBackstagePass(item))
+        {
+            IncreaseQuality(item, 1);
+            if (item.SellIn < 11)
+            {
+                IncreaseQuality(item, 1);
+            }
+
+            if (item.SellIn < 6)
+            {
+                IncreaseQuality(item, 1);
+            }
+
+            item.SellIn -= 1;
+            if (item.SellIn < 0)
+            {
+                item.Quality = 0;
+            }
+
+            return;
+        }
+
+        var degrade = IsConjured(item) ? 2 : 1;
+        DecreaseQuality(item, degrade);
+        item.SellIn -= 1;
+        if (item.SellIn < 0)
+        {
+            DecreaseQuality(item, degrade);
+        }
+    }
+
+    private static bool IsAgedBrie(Item item) => item.Name == "Aged Brie";
+
+    private static bool IsBackstagePass(Item item) => item.Name == "Backstage passes to a TAFKAL80ETC concert";
+
+    private static bool IsSulfuras(Item item) => item.Name == "Sulfuras, Hand of Ragnaros";
+
+    /// <summary>
+    /// "Conjured" items are identified by name prefix (e.g. "Conjured Mana Cake").
+    /// </summary>
+    private static bool IsConjured(Item item) => (item.Name ?? "").StartsWith("Conjured", System.StringComparison.OrdinalIgnoreCase);
+
+    private static void IncreaseQuality(Item item, int amount)
+    {
+        item.Quality = System.Math.Min(50, item.Quality + amount);
+    }
+
+    private static void DecreaseQuality(Item item, int amount)
+    {
+        item.Quality = System.Math.Max(0, item.Quality - amount);
     }
 }
 
